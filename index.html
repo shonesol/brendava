@@ -222,6 +222,17 @@ html.splash-on{overflow:hidden}
 .trust-item strong{display:block;font-size:1.02rem;margin-bottom:3px}
 .trust-item span{font-size:.88rem;opacity:.9}
 
+/* ---------- 4b PAY ONLINE STRIP (home page link to WeTravel payment) ---------- */
+.pay-strip{max-width:1100px;margin:34px auto 0;padding:0 5%}
+.pay-strip-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#fff;border:1px solid rgba(15,118,110,.14);border-left:5px solid var(--gold);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px}
+.pay-strip-text{display:flex;align-items:center;gap:14px;min-width:240px;flex:1}
+.pay-strip-text>i{font-size:1.6rem;color:var(--gold)}
+.pay-strip-text strong{display:block;color:var(--primary);font-size:1.08rem;line-height:1.3}
+.pay-strip-text span{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.pay-strip-actions{display:flex;flex-wrap:wrap;gap:10px}
+.pay-strip-actions .btn{padding:11px 18px;font-size:.92rem}
+@media(max-width:700px){.pay-strip-actions{width:100%}.pay-strip-actions .btn{flex:1 1 100%;justify-content:center}}
+
 /* ---------- 5 SHARED UI (buttons, slider controls) ---------- */
 .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:600;border:none;cursor:pointer;transition:all .25s ease;font-size:1rem;box-shadow:0 4px 18px rgba(15,118,110,.3)}
 .btn:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,118,110,.4)}
@@ -532,6 +543,7 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
     <a href="tel:+256789336441"><i class="fas fa-phone"></i> +256 789 336 441</a>
     <a href="https://wa.me/256789336441" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
     <a href="mailto:info@brendavatoursandtravel.com"><i class="fas fa-envelope"></i> Email</a>
+    <a href="#wtPay" style="font-weight:700;color:var(--gold);"><i class="fas fa-lock"></i> <span data-lang="nav_pay">Pay Online</span></a>
     <select id="languageSelect" class="lang-select" aria-label="Select language">
      <option value="en">English</option>
      <option value="de">Deutsch</option>
@@ -562,6 +574,7 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
   <nav class="desktop-nav" aria-label="Main">
    <a href="index.html" data-lang="nav_home">Home</a>
    <a href="#payment" data-lang="nav_trips">Safari Trips</a>
+   <a href="#wtPay" data-lang="nav_pay" style="color:#8a6d00;font-weight:700;">Pay Online</a>
    <a href="brendava-agent-portal.html" data-lang="nav_Agents">Agent sign in</a>
    <a href="brendava-company-staff.html" data-lang="nav_Main-Staffs">Main Staffs</a>
    <a href="destination.html" data-lang="nav_destinations">Destinations</a>
@@ -606,6 +619,7 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
   <a href="#messages"><i class="fas fa-comments"></i> Message Us</a>
   <div class="menu-group-title" data-lang="menu_book">Book &amp; Contact</div>
   <a href="#payment"><i class="fas fa-calendar-check"></i> <span data-lang="nav_book_safari">Book a Safari</span></a>
+  <a href="#wtPay"><i class="fas fa-credit-card"></i> <span data-lang="nav_pay">Pay Online</span></a>
   <a href="#booking"><i class="fas fa-pencil-ruler"></i> <span data-lang="nav_custom">Tailor-Made Enquiry</span></a>
   <a href="Payments.html"><span data-lang="nav_payments">Payment &amp; Policy</span></a>
   <a href="admin.html"><span data-lang="nav_Admin">Admin</span></a>
@@ -644,6 +658,24 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
   <div class="trust-item"><i class="fas fa-globe-africa"></i><strong data-lang="trust_countries">4 Countries</strong><span data-lang="trust_countries_list">Uganda &bull; Rwanda &bull; Kenya &bull; Tanzania</span></div>
   <div class="trust-item"><i class="fas fa-hands-helping"></i><strong data-lang="trust_experts">Local Partnerships</strong><span data-lang="trust_experts_desc">Long-term work with guides &amp; communities</span></div>
   <div class="trust-item"><i class="fas fa-leaf"></i><strong data-lang="trust_policies">Conservation &amp; Community</strong><span data-lang="trust_policies_desc">Part of every journey supports the places we visit</span></div>
+ </div>
+</div>
+
+<!-- ========== 2b. PAY ONLINE STRIP: links straight to the WeTravel payment area ========== -->
+<div class="pay-strip" id="payStrip">
+ <div class="pay-strip-inner">
+  <div class="pay-strip-text">
+   <i class="fas fa-lock"></i>
+   <div>
+    <strong data-lang="pay_strip_title">Book and pay securely online with WeTravel</strong>
+    <span data-lang="pay_strip_sub">Choose a ready-made safari, or pay for a tailor-made itinerary we agreed with you.</span>
+   </div>
+  </div>
+  <div class="pay-strip-actions">
+   <a class="btn gold" href="#wtPay"><i class="fas fa-credit-card"></i> Pay for a trip</a>
+   <a class="btn" href="#wtCustomPay"><i class="fas fa-link"></i> Pay for another itinerary</a>
+   <a class="btn secondary" href="#wtLinkPay"><i class="fas fa-key"></i> I have a payment link</a>
+  </div>
  </div>
 </div>
 
@@ -1063,6 +1095,8 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
     <li><a href="itineraries.html" data-lang="nav_itineraries">Itineraries</a></li>
     <li><a href="gallery.html" data-lang="nav_gallery">Guides</a></li>
     <li><a href="#payment">Book &amp; Pay Online</a></li>
+    <li><a href="#wtPay">Pay Online with WeTravel</a></li>
+    <li><a href="#wtCustomPay">Pay for Another Itinerary</a></li>
     <li><a href="#booking">Tailor-Made Enquiry</a></li>
     <li><a href="Payments.html">Payment &amp; Cancellation Policy</a></li>
    </ul>
@@ -1094,6 +1128,7 @@ a[href="Payments.html"]:hover{color:#fff;background-color:#e53935}
  <div class="payment-methods">
   <h4 data-lang="accepted_payments">Secure Online Payment</h4>
   <p><i class="fas fa-lock"></i> Safari bookings are paid securely through WeTravel checkout.</p>
+  <p style="margin-top:10px;"><a href="#wtPay" class="btn gold" style="padding:10px 20px;font-size:.92rem;color:#1a1a1a;"><i class="fas fa-credit-card"></i> Pay online with WeTravel</a></p>
  </div>
 
  <div class="footer-bottom">
@@ -1347,7 +1382,7 @@ setInterval(() => moveReview(1), 5500);
 const translations = {
  en: {
   tagline: "\u201CWhere your dreams meet reality\u201D",
-  nav_home: "Home", nav_trips: "Safari Trips", nav_about: "About", nav_destinations: "Destinations",
+  nav_home: "Home", nav_trips: "Safari Trips", nav_pay: "Pay Online", pay_strip_title: "Book and pay securely online with WeTravel", pay_strip_sub: "Choose a ready-made safari, or pay for a tailor-made itinerary we agreed with you.", nav_about: "About", nav_destinations: "Destinations",
   nav_featured: "Featured Trips", nav_itineraries: "Itineraries", nav_gallery: "Guides", nav_lodges: "Accommodation",
   nav_getstarted: "Get Started", nav_services: "Services", nav_testimonials: "Testimonials", nav_book: "Book Now",
   menu_label: "Menu", menu_explore: "Explore", nav_newsletter: "Newsletter", nav_photos: "Photos", nav_stories: "Stories",
