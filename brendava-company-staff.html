@@ -321,6 +321,17 @@
     }
     .login-box p { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
 
+    /* View-only document viewer */
+    .viewer { position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.92); display: flex; flex-direction: column; }
+    .viewer-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: white; }
+    .viewer-pages { flex: 1; overflow: auto; padding: 1rem; }
+    .viewer-pages img {
+      display: block; width: 100%; max-width: 850px; margin: 0 auto 1rem; background: white;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none;
+    }
+    .viewer-msg { color: white; text-align: center; margin-top: 3rem; }
+    @media print { .viewer, #docsList { display: none !important; } }
+
     .footer {
       text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem;
     }
@@ -371,10 +382,10 @@
               <input type="text" class="form-control" id="docDesc" placeholder="Short description">
             </div>
             <div class="form-group">
-              <label>File (PDF, DOC, DOCX, Image) *</label>
+              <label>File (PDF or Image) *</label>
               <div class="upload-area" id="docUploadArea">
                 <div>📎 Click or drag file here</div>
-                <input type="file" id="docFile" accept=".pdf,.doc,.docx,image/*">
+                <input type="file" id="docFile" accept=".pdf,image/*">
                 <div class="file-name" id="docFileName"></div>
               </div>
             </div>
@@ -459,6 +470,15 @@
       </form>
       <button class="btn btn-outline" style="width:100%;margin-top:0.75rem;" id="closeLoginBtn">Cancel</button>
     </div>
+  </div>
+
+  <!-- View-only document viewer -->
+  <div id="docViewer" class="viewer hidden" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="viewer-bar">
+      <strong id="viewerTitle"></strong>
+      <button type="button" class="btn btn-outline btn-sm" id="viewerClose">Close</button>
+    </div>
+    <div class="viewer-pages" id="viewerPages"></div>
   </div>
 
   <footer class="footer">
@@ -614,6 +634,10 @@
         showAlert('docAlert', 'Title and file are required.', 'error');
         return;
       }
+      if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
+        showAlert('docAlert', 'Please upload a PDF or image. Save Word files as PDF first.', 'error');
+        return;
+      }
 
       const btn = document.getElementById('docUploadBtn');
       btn.disabled = true; btn.textContent = 'Uploading...';
@@ -645,6 +669,7 @@
         const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+        docsById = Object.fromEntries(list.map(d => [d.id, d]));
         const el = document.getElementById('docsList');
         if (list.length === 0) {
           el.innerHTML = '<div class="empty-state">No company documents uploaded yet.</div>';
@@ -655,15 +680,69 @@
           <div class="doc-card">
             <h4>${escapeHtml(d.title)}</h4>
             <p>${escapeHtml(d.description || '')}</p>
-            <p style="font-size:0.75rem;">${escapeHtml(d.fileName || 'File')} • ${new Date(d.createdAt || Date.now()).toLocaleDateString()}</p>
+            <p style="font-size:0.75rem;">${new Date(d.createdAt || Date.now()).toLocaleDateString()}</p>
             <div class="actions">
-              <a href="${d.fileUrl}" target="_blank" class="btn btn-primary btn-sm">View / Download</a>
+              <button type="button" class="btn btn-primary btn-sm" onclick="viewDoc('${d.id}')">View</button>
               ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.id}')">Delete</button>` : ''}
             </div>
           </div>
         `).join('');
       });
     }
+
+    // ========== VIEW-ONLY DOCUMENT VIEWER ==========
+    let docsById = {};
+    const MAX_PAGES = 30;
+    const WATERMARK = 'l_text:Arial_60_bold:BRENDAVA%20TOURS%20VIEW%20ONLY,co_rgb:808080,o_35,a_-35/fl_layer_apply,g_center';
+    const viewer = document.getElementById('docViewer');
+    const viewerPages = document.getElementById('viewerPages');
+
+    // Returns a watermarked JPG picture of one page, or null if the file can't be shown as a picture
+    function pageImageUrl(fileUrl, page) {
+      if (!/\/image\/upload\//.test(fileUrl) || !/\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic)$/i.test(fileUrl)) return null;
+      return fileUrl
+        .replace('/image/upload/', `/image/upload/pg_${page},w_1400,c_limit/${WATERMARK}/`)
+        .replace(/\.[a-z0-9]+$/i, '.jpg');
+    }
+
+    window.viewDoc = function(id) {
+      const d = docsById[id];
+      if (!d) return;
+      document.getElementById('viewerTitle').textContent = d.title;
+      viewerPages.innerHTML = '';
+      viewer.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      if (!pageImageUrl(d.fileUrl, 1)) {
+        viewerPages.innerHTML = '<p class="viewer-msg">This file cannot be previewed online. Please contact us to see it.</p>';
+        return;
+      }
+      const isPdf = /\.pdf$/i.test(d.fileUrl);
+      const addPage = (n) => {
+        const img = new Image();
+        img.alt = d.title + ' - page ' + n;
+        img.draggable = false;
+        img.onload = () => { if (isPdf && n < MAX_PAGES && img.isConnected) addPage(n + 1); };
+        img.onerror = () => {
+          img.remove();
+          if (n === 1) viewerPages.innerHTML = '<p class="viewer-msg">Could not load this document.</p>';
+        };
+        img.src = pageImageUrl(d.fileUrl, n);
+        viewerPages.appendChild(img);
+      };
+      addPage(1);
+    };
+
+    function closeViewer() {
+      viewer.classList.add('hidden');
+      viewerPages.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+    document.getElementById('viewerClose').addEventListener('click', closeViewer);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); });
+    // Block right-click / long-press menu and dragging on documents
+    viewer.addEventListener('contextmenu', (e) => e.preventDefault());
+    viewer.addEventListener('dragstart', (e) => e.preventDefault());
 
     window.deleteDoc = async function(id) {
       if (!isAdmin || !confirm('Delete this document?')) return;
